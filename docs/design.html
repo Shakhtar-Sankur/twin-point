@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Twin-Point Reflector: design v0.1</title>
+<style>@page{size:A4;margin:15mm}body{font-family:'Liberation Sans',Arial,sans-serif;font-size:9.5pt;line-height:1.45;color:#1b2530;margin:0}
+h1{font-size:20pt;color:#0f2a44;margin:0 0 2mm}h2{font-size:12pt;color:#0f2a44;margin:5.5mm 0 2mm;border-bottom:1.2pt solid #e0a020;padding-bottom:1mm}
+.kick{font-size:8pt;letter-spacing:.14em;text-transform:uppercase;color:#7a6f63}.lead{font-size:11pt;color:#2b3a49}
+table{border-collapse:collapse;width:100%;margin:2mm 0;font-size:8.7pt;page-break-inside:avoid}th,td{border-bottom:.5pt solid #cfd6dd;padding:1.2mm 1.6mm;text-align:left;vertical-align:top}
+th{background:#eef2f6;color:#0f2a44}td.n,th.n{text-align:right}h2{page-break-after:avoid}
+.box{background:#f4f6f8;border-left:3pt solid #2f6f9f;padding:2mm 3mm;margin:2.5mm 0;page-break-inside:avoid}
+.warn{background:#fff6e5;border-left:3pt solid #e0a020;padding:2mm 3mm;margin:2.5mm 0;page-break-inside:avoid}.small{font-size:8pt;color:#5b6676}</style></head><body>
+<div class="kick">Strovia Group · Structural Watch · open design, v0.1 · 25 December 2026</div>
+<h1>Twin-Point Reflector</h1>
+<p class="lead">A satellite radar corner reflector that measures its own orientation, vibration and temperature, so that every Sentinel-1 pass over a bridge can be corrected for the reflector's own movement, certified or rejected if the reflector was disturbed, and paired with a reading taken on the structure at the exact moment of the pass.</p>
+<div class="warn"><b>Open design.</b> Twin-Point is published openly under the MIT licence so anyone can build, test and improve it. It is a monitoring aid, never a safety rating; mounting on any real structure needs the owner's permission and a qualified engineer's approval.</div>
+
+<h2>1. Novelty check so far (honest status)</h2>
+<table><tr><th>Element</th><th>Found already</th><th>Status</th></tr>
+<tr><td>Corner reflector for InSAR, adjustable for both orbits</td><td>Many patents and papers (e.g. CN104483672A, CN201615950U, US 12627067; Kelevitz et al. 2022)</td><td>Known</td></tr>
+<tr><td>Reflector together with GNSS</td><td>CN202404229U (2012); Geoscience Australia's co-located reflectors and GNSS</td><td>Known</td></tr>
+<tr><td>Reflector on the same pole as a tilt sensor and GNSS</td><td><b>CN225101373U</b> (utility model, December 2026): the tilt sensor monitors the <i>slope</i></td><td>Known (close)</td></tr>
+<tr><td>Checking a reflector's pointing against the orbit design</td><td>CN121720441B</td><td>Known</td></tr>
+<tr><td><b>Reflector measuring its own attitude to correct each pass, certify or reject disturbed passes, and pair readings to the exact pass time, on structures</b></td><td>Nothing found in English and Chinese searches</td><td><b>Possibly new; needs a full search by a patent attorney</b></td></tr></table>
+<p class="small">These were web searches, not a professional patent search, so no novelty is claimed here.</p>
+
+<h2>2. What it does that a plain reflector cannot</h2>
+<table><tr><th>Problem with plain reflectors</th><th>Twin-Point answer</th></tr>
+<tr><td>A reflector that is knocked, loosened or re-fixed adds a false jump to the satellite record, and nobody knows when.</td><td>Its own tilt sensor finds the exact minute of the disturbance, corrects the satellite reading, and marks the passes affected.</td></tr>
+<tr><td>Satellite readings are snapshots every 12 days; temperature effects blur the trend.</td><td>The node reading at the exact pass time (temperature, tilt) is attached to every pass.</td></tr>
+<tr><td>Satellite and ground sensors measure different objects.</td><td>Both measure the same physical point on the structure.</td></tr></table>
+
+<h2>3. Sizing for Sentinel-1 (calculated)</h2>
+<p>Triangular trihedral, peak radar cross-section σ = 4πa⁴/(3λ²), λ = 5.55 cm. Precision from clutter in the same resolution cell: phase noise 1/√(2·SCR).</p>
+<table><tr><th class="n">Leg a</th><th class="n">RCS</th><th class="n">Full resolution (51 m² cell), ground 0 dB</th><th class="n">Our 20 m pixels (256 m²), ground 0 dB</th></tr>
+<tr><td class="n">0.8 m</td><td class="n">27.5 dBsm</td><td class="n">0.94 mm</td><td class="n">2.11 mm</td></tr>
+<tr><td class="n">1.0 m</td><td class="n">31.3 dBsm</td><td class="n">0.60 mm</td><td class="n">1.35 mm</td></tr>
+<tr><td class="n"><b>1.2 m</b></td><td class="n"><b>34.5 dBsm</b></td><td class="n"><b>0.42 mm</b></td><td class="n"><b>0.94 mm</b></td></tr>
+<tr><td class="n">1.5 m</td><td class="n">38.4 dBsm</td><td class="n">0.27 mm</td><td class="n">0.60 mm</td></tr></table>
+<p><b>Proposed:</b> 1.2 m legs, aluminium, one face pair for each orbit direction, about 20–25 kg with frame. Brighter city ground (+5 dB) roughly doubles the noise; the bridge's own steel can be brighter still, which the first site test will measure.</p>
+
+<h2>4. Simulated results (software in twinpoint.py)</h2>
+<table><tr><th>Test (2 years, pass every 12 days, descending track over Kolkata)</th><th class="n">Result</th></tr>
+<tr><td>True line-of-sight rate of the pier</td><td class="n">−4.66 mm/yr</td></tr>
+<tr><td>Satellite rate with one 0.12° knock on day 400, uncorrected</td><td class="n">−3.87 to −3.98 mm/yr (17% wrong)</td></tr>
+<tr><td>Same, corrected with the reflector's own tilt</td><td class="n">−4.62 to −4.73 mm/yr</td></tr>
+<tr><td>Knock located from the node's 10-minute readings</td><td class="n">at the exact minute</td></tr>
+<tr><td>Everyday thermal tilt of the mount (tens of microradians) at 0.8 m apex height</td><td class="n">under 0.05 mm: negligible</td></tr></table>
+<p class="small">Four random seeds; the knock size (0.12°, 1.03 mm along the line of sight) and the noise levels are assumptions. Real behaviour is to be measured in the field.</p>
+
+<h2>5. Build</h2>
+<table><tr><th>Part</th><th>Choice</th><th class="n">Estimate (₹)</th></tr>
+<tr><td>Reflector</td><td>1.2 m triangular trihedral, 3 mm aluminium, drainage holes, local fabrication</td><td class="n">8,000–15,000 (est.)</td></tr>
+<tr><td>Node</td><td>Ground Node electronics (tilt, vibration, temperature, 4G, solar) in the reflector's base</td><td class="n">12,400–20,900 (see shopping list)</td></tr>
+<tr><th colspan="2">One Twin-Point</th><th class="n">≈ 20,000–36,000</th></tr></table>
+
+<h2>6. Next steps</h2>
+<ol><li>Open review: invite InSAR and structural engineers to check the design and the error budget.</li>
+<li>Bench: build the node, test tilt steps and the knock detector on a test frame.</li>
+<li>First site: one reflector on our own ground or a permitted roof under a Sentinel-1 pass; confirm its brightness and precision in real images.</li>
+<li>Bridge pilot: only with the owner's written permission and an engineer's approval of mounting and wind load.</li></ol>
+<p class="small">Prepared by Sankur Kundu, Strovia Group (in formation). Screening and monitoring only; never a safety rating.</p>
+</body></html>

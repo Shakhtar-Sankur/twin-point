@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Twin-Point parts list</title>
+<style>@page{size:A4;margin:14mm}body{font-family:'Liberation Sans',Arial,sans-serif;font-size:9.2pt;line-height:1.4;color:#1b2530;margin:0}
+h1{font-size:17pt;color:#0f2a44;margin:0 0 1mm}h2{font-size:11.3pt;color:#0f2a44;margin:4.5mm 0 1.5mm;border-bottom:1.2pt solid #e0a020;padding-bottom:1mm;page-break-after:avoid}
+.kick{font-size:8pt;letter-spacing:.14em;text-transform:uppercase;color:#7a6f63}table{border-collapse:collapse;width:100%;font-size:8.5pt;page-break-inside:avoid}
+th,td{border-bottom:.5pt solid #cfd6dd;padding:1.1mm 1.5mm;text-align:left;vertical-align:top}th{background:#eef2f6;color:#0f2a44}td.n,th.n{text-align:right}
+.box{background:#f4f6f8;border-left:3pt solid #2f6f9f;padding:2mm 3mm;margin:2mm 0}.warn{background:#fff6e5;border-left:3pt solid #e0a020;padding:2mm 3mm;margin:2mm 0;page-break-inside:avoid}.small{font-size:8pt;color:#5b6676}</style></head><body>
+<div class="kick">Strovia Group · Twin-Point Reflector · open design · 25 December 2026</div>
+<h1>Parts list for one Twin-Point</h1>
+<div class="box"><b>listed</b> = price seen on Indian seller pages on 25 December 2026 (check the live price); <b>est.</b> = our estimate. Metal is sold by weight: get two or three quotes from local aluminium dealers and a fabrication workshop.</div>
+<h2>A. Reflector (1.2 m triangular trihedral)</h2>
+<table><tr><th>#</th><th>Item</th><th>Spec</th><th class="n">Qty</th><th class="n">₹</th><th>Source</th></tr>
+<tr><td>1</td><td>Aluminium sheet</td><td>5052 (H32), 3 mm, 1220 × 2440 mm (8 × 4 ft); about 24 kg; cut into 4 triangles, legs 1200 mm</td><td class="n">1</td><td class="n">6,500–12,000</td><td>listed ₹270–500/kg</td></tr>
+<tr><td>2</td><td>Aluminium angle</td><td>25 × 25 × 3 mm, 6 m lengths (joints and rear struts); about 2.3 kg each</td><td class="n">2</td><td class="n">900–1,300</td><td>listed ₹190–280/kg</td></tr>
+<tr><td>3</td><td>Fixings</td><td>M6 × 20 stainless bolts, nyloc nuts, washers</td><td class="n">≈ 40</td><td class="n">600–1,200</td><td>est.</td></tr>
+<tr><td>4</td><td>Workshop</td><td>Cutting the sheet, drilling, three Ø12 mm drain holes, assembly check with a large try-square</td><td class="n">1</td><td class="n">1,500–3,000</td><td>est.</td></tr>
+<tr><td>5</td><td>Base frame</td><td>Mild-steel angle frame with a hinged tilt plate, adjusting screw and slotted azimuth holes; primer and paint</td><td class="n">1</td><td class="n">2,300–4,600</td><td>est.</td></tr>
+<tr><td>6</td><td>Test-site ballast</td><td>Concrete blocks or sandbags to hold it on a roof without drilling</td><td class="n">1 set</td><td class="n">500–1,000</td><td>est.</td></tr>
+<tr><th colspan="4">Reflector subtotal</th><th class="n">≈ 12,300–23,100</th><th></th></tr></table>
+<h2>B. Node inside the base (from the Ground Node shopping list)</h2>
+<table><tr><th>Item</th><th class="n">₹</th><th>Source</th></tr>
+<tr><td>Murata SCL3300-D01-PCB tilt sensor</td><td class="n">7,210–7,390</td><td>listed (Mouser India)</td></tr>
+<tr><td>ESP32 board, BME280, A7670C 4G board with antenna, solar panel and charger, 2 × 18650 cells, switching, wiring, sealed box</td><td class="n">4,700–7,700</td><td>listed (modem) + est.</td></tr>
+<tr><td><i>Optional:</i> ADXL355 vibration sensor (natural frequencies)</td><td class="n">4,390–4,640</td><td>listed</td></tr>
+<tr><td>Bench test tools: feeler gauges, USB power meter</td><td class="n">500–1,200</td><td>est.</td></tr>
+<tr><th>Node subtotal (without vibration sensor)</th><th class="n">≈ 12,400–16,300</th><th></th></tr></table>
+<h2>Totals</h2>
+<table><tr><th>Option</th><th class="n">≈ ₹</th></tr>
+<tr><td><b>Twin-Point, tilt only</b> (enough for the satellite check and knock detection)</td><td class="n"><b>24,700–39,400</b></td></tr>
+<tr><td>Twin-Point with vibration sensor</td><td class="n">29,100–44,000</td></tr>
+<tr><td>Running cost: one data SIM</td><td class="n">≈ 150–300 / month</td></tr></table>
+<p class="small">This is higher than our earlier ₹20,000–36,000 estimate: real aluminium prices are sold by the whole sheet and by weight. Ways to save: 2 mm sheet with an extra rear strut (about a third less metal, flatness to be checked), or start with the node alone (₹12,400–16,300) and build the reflector after the bench test.</p>
+<h2>Build and test checklist</h2>
+<table><tr><th>Week</th><th>Step</th><th>Done when</th></tr>
+<tr><td>1</td><td>Order node parts; flash the Twin-Point firmware; run the bench tests (bench.py)</td><td>Tilt steps pass; 48 h noise floor recorded; uploads work</td></tr>
+<tr><td>2</td><td>Workshop: cut and assemble the reflector; build the base frame</td><td>Faces flat within about 3 mm, joints at 90° within about 0.3°</td></tr>
+<tr><td>3</td><td>Run sitecfg.py for the test site; set azimuth and tilt; place on a permitted roof or own ground with ballast</td><td>Pointing matches the table; node online</td></tr>
+<tr><td>4–8</td><td>Wait for 3–4 Sentinel-1 passes; find the reflector in the images (HyP3 or full resolution); compare with the node</td><td>Reflector clearly brighter than its surroundings; first precision figure measured</td></tr>
+<tr><td>After</td><td>Bridge pilot only with the owner's written permission and an engineer's approval</td><td>Pilot agreed in writing</td></tr></table>
+<div class="warn">Wind load and fixing to any real structure must be checked by a qualified engineer.</div>
+<p class="small">Price sources: IndiaMART 5052 sheet and aluminium angle listings; machinemfg 5052 price guide; Mouser India; Robocraze. Prepared by Sankur Kundu, Strovia Group (in formation).</p></body></html>

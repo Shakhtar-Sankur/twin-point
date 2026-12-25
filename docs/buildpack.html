@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Twin-Point build pack v0.1</title>
+<style>@page{size:A4;margin:14mm}body{font-family:'Liberation Sans',Arial,sans-serif;font-size:9.3pt;line-height:1.42;color:#1b2530;margin:0}
+h1{font-size:19pt;color:#0f2a44;margin:0 0 1mm}h2{font-size:11.5pt;color:#0f2a44;margin:5mm 0 1.6mm;border-bottom:1.2pt solid #e0a020;padding-bottom:1mm;page-break-after:avoid}
+.kick{font-size:8pt;letter-spacing:.14em;text-transform:uppercase;color:#7a6f63}table{border-collapse:collapse;width:100%;font-size:8.5pt;page-break-inside:avoid;margin:1.5mm 0}
+th,td{border-bottom:.5pt solid #cfd6dd;padding:1.1mm 1.5mm;text-align:left;vertical-align:top}th{background:#eef2f6;color:#0f2a44}td.n,th.n{text-align:right}
+.box{background:#f4f6f8;border-left:3pt solid #2f6f9f;padding:2mm 3mm;margin:2mm 0;page-break-inside:avoid}.warn{background:#fff6e5;border-left:3pt solid #e0a020;padding:2mm 3mm;margin:2mm 0;page-break-inside:avoid}
+code{font-family:'Liberation Mono',monospace;font-size:8.3pt;background:#f4f6f8;padding:0 1mm}.small{font-size:8pt;color:#5b6676}svg text{font-family:'Liberation Sans',Arial,sans-serif}</style></head><body>
+<div class="kick">Strovia Group · open design, v0.1 · 25 December 2026</div>
+<h1>Twin-Point Reflector: build pack v0.1</h1>
+<div class="box"><b>Ready now:</b> firmware built for the chip (Twin-Point version: 7.4% memory, 28.3% storage), site tool tested on 8 cities on 5 continents, bench-test software that passes a good sensor and fails one reading 20% low, and the self-correction software. <b>Not yet:</b> any physical part. The steps below are for the build once parts are bought.</div>
+<h2>0. Twin-Point against the closest known design (CN225101373U)</h2>
+<table><tr><th>Feature</th><th>CN225101373U (Zhejiang, filed 27 Mar 2026, published 15 Dec 2026)</th><th>Twin-Point</th></tr>
+<tr><td>Purpose</td><td>Open-pit mine slope stability</td><td>Bridges, flyovers, viaducts, any structure; anywhere on Earth</td></tr>
+<tr><td>Tilt sensor measures</td><td>The pile (slope movement)</td><td><b>The reflector's own attitude</b></td></tr>
+<tr><td>Satellite reading corrected or validated by the sensor</td><td>No (reflector is a passive target)</td><td><b>Yes: own-tilt correction; disturbed passes flagged</b></td></tr>
+<tr><td>Readings timed to satellite passes</td><td>No (sensors only time-stamped to each other)</td><td><b>Yes: dense readings across every Sentinel-1 pass</b></td></tr>
+<tr><td>Disturbance (knock) detection</td><td>Not described</td><td><b>Yes: located to the minute, immediate alert</b></td></tr>
+<tr><td>Pointing</td><td>Set by hand from orbit parameters at installation</td><td><b>Computed for any site by sitecfg.py, with pass times</b></td></tr></table>
+<p class="small">Based on the published abstract and description on Patsnap (claims read from a summary, not verbatim). Read the full claims before claiming any difference from it.</p>
+<h2>1. Reflector (one direction)</h2><svg viewBox="0 0 330 260" width="48%" aria-label="Reflector plate drawing">
+<polygon points="20,230 212.0,230 20,38.0" fill="#eef2f6" stroke="#0f2a44" stroke-width="1.6"/>
+<polygon points="20,230 20,38.0 12,46.0 12,230" fill="#dfe6ee" stroke="#2f6f9f"/>
+<polygon points="20,230 212.0,230 204.0,238 20,238" fill="#dfe6ee" stroke="#2f6f9f"/>
+<circle cx="32" cy="218" r="2.5" fill="#fff" stroke="#c0392b"/><circle cx="44" cy="220" r="2.5" fill="#fff" stroke="#c0392b"/><circle cx="30" cy="206" r="2.5" fill="#fff" stroke="#c0392b"/>
+<text x="116.0" y="252" font-size="10" text-anchor="middle">1200 mm</text><text x="6" y="134.0" font-size="10" transform="rotate(-90 6 134.0)" text-anchor="middle">1200 mm</text>
+<text x="134.0" y="128.0" font-size="10" transform="rotate(-45 134.0 128.0)" text-anchor="middle">1697 mm</text>
+<text x="60" y="200" font-size="9" fill="#c0392b">Ø12 drain holes (bottom plate only)</text>
+<text x="120" y="20" font-size="10" font-weight="bold" fill="#0f2a44">One plate (make 3)</text>
+<text x="120" y="34" font-size="9">3 mm aluminium 5052, flat within 3 mm</text><text x="120" y="47" font-size="9">joined by bolted 25×25×3 mm aluminium angles</text>
+</svg><svg viewBox="0 0 330 260" width="48%" aria-label="Assembled reflector">
+<polygon points="165,190 60,140 165,40" fill="#e3eaf2" stroke="#0f2a44" stroke-width="1.5"/>
+<polygon points="165,190 270,140 165,40" fill="#cfdae6" stroke="#0f2a44" stroke-width="1.5"/>
+<polygon points="165,190 60,140 165,215 270,140" fill="#f4f6f8" stroke="#0f2a44" stroke-width="1.5"/>
+<rect x="120" y="215" width="90" height="26" rx="3" fill="#0f2a44"/><text x="165" y="232" font-size="9" fill="#fff" text-anchor="middle">node in sealed base</text>
+<line x1="165" y1="160" x2="230" y2="80" stroke="#e0a020" stroke-width="2" marker-end="url(#ar)"/>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e0a020"/></marker></defs>
+<text x="236" y="76" font-size="9" fill="#b07800">boresight to satellite</text>
+<text x="20" y="20" font-size="10" font-weight="bold" fill="#0f2a44">Assembled (one direction)</text>
+<text x="20" y="34" font-size="9">Base tilted up by the table value,</text><text x="20" y="47" font-size="9">opening faces the table azimuth</text>
+</svg>
+<table><tr><th>Item</th><th>Spec</th><th class="n">Qty</th></tr>
+<tr><td>Plates</td><td>Right-angled isosceles triangles, legs 1200 mm, 3 mm aluminium 5052; all four cut from one 1220 × 2440 mm sheet (one spare)</td><td class="n">3</td></tr>
+<tr><td>Joints</td><td>25×25×3 mm aluminium angle along each 90° joint (3 × 1.2 m), M6 stainless bolts at 150 mm</td><td class="n">3.6 m; ≈ 30 bolts</td></tr>
+<tr><td>Drainage</td><td>Three Ø12 mm holes near the inner corner of the bottom plate</td><td class="n">3</td></tr>
+<tr><td>Base frame</td><td>Steel or aluminium frame with a hinged tilt plate (set to table value) and slotted azimuth holes; sealed box for the node underneath</td><td class="n">1</td></tr>
+<tr><td>Bracing</td><td>Rear struts from each outer corner to the base, so the faces stay at 90° in wind</td><td class="n">3</td></tr></table>
+<p class="small">Design targets: faces flat within about 3 mm and joints at 90° within about 0.3°, checked with a large try-square. Weight about 20–25 kg with frame. Wind load and fixing to any structure must be checked by a qualified engineer. For both orbit directions, build two reflectors or one double unit back to back.</p>
+<h2>2. Pointing, anywhere on Earth</h2>
+<p>Run <code>python3 sitecfg.py LAT LON name</code>: it finds the Sentinel-1 passes over the site and writes the pointing angles and the firmware header <code>site_name.h</code>. Face azimuth is measured from true north (correct a compass for local magnetic declination). Base tilt is how far to raise the base towards the satellite.</p>
+<table><tr><th>Site</th><th>Orbit</th><th>Burst</th><th>Last pass</th><th class="n">Face azimuth</th><th class="n">Base tilt</th></tr><tr><td>London</td><td>Ascending</td><td>132_281683_IW2</td><td>2026-12-17 17:49 UTC</td><td class="n">259.4°</td><td class="n">16.4°</td></tr><tr><td>London</td><td>Descending</td><td>081_172602_IW2</td><td>2026-12-20 06:14 UTC</td><td class="n">100.6°</td><td class="n">16.4°</td></tr><tr><td>Houston</td><td>Ascending</td><td>034_071054_IW3</td><td>2026-12-23 00:26 UTC</td><td class="n">259.9°</td><td class="n">11.6°</td></tr><tr><td>Houston</td><td>Descending</td><td>143_305904_IW1</td><td>2026-12-06 12:22 UTC</td><td class="n">101.0°</td><td class="n">21.8°</td></tr><tr><td>Tokyo</td><td>Ascending</td><td>039_081829_IW2</td><td>2026-12-17 08:41 UTC</td><td class="n">259.5°</td><td class="n">16.4°</td></tr><tr><td>Tokyo</td><td>Descending</td><td>046_097520_IW2</td><td>2026-12-23 20:42 UTC</td><td class="n">100.5°</td><td class="n">16.4°</td></tr><tr><td>Sydney</td><td>Descending</td><td>147_314879_IW1</td><td>2026-12-18 19:15 UTC</td><td class="n">105.0°</td><td class="n">21.8°</td></tr><tr><td>SaoPaulo</td><td>Descending</td><td>053_112912_IW3</td><td>2026-12-24 08:30 UTC</td><td class="n">104.4°</td><td class="n">11.6°</td></tr><tr><td>Doha</td><td>Ascending</td><td>101_214938_IW3</td><td>2026-12-21 14:40 UTC</td><td class="n">259.6°</td><td class="n">11.6°</td></tr><tr><td>Doha</td><td>Descending</td><td>137_293044_IW2</td><td>2026-12-18 02:31 UTC</td><td class="n">100.7°</td><td class="n">16.4°</td></tr><tr><td>Nairobi</td><td>Ascending</td><td>057_122420_IW1</td><td>2026-12-24 15:47 UTC</td><td class="n">258.0°</td><td class="n">21.8°</td></tr><tr><td>Nairobi</td><td>Descending</td><td>079_168624_IW3</td><td>2026-12-20 03:11 UTC</td><td class="n">102.1°</td><td class="n">11.6°</td></tr><tr><td>Bhubaneswar</td><td>Ascending</td><td>085_180543_IW1</td><td>2026-12-14 12:19 UTC</td><td class="n">258.8°</td><td class="n">21.8°</td></tr><tr><td>Bhubaneswar</td><td>Descending</td><td>121_258707_IW1</td><td>2026-12-17 00:12 UTC</td><td class="n">101.2°</td><td class="n">21.8°</td></tr></table>
+<p class="small">Incidence is taken from the sub-swath (about ±2°), headings agree with the Kolkata radar metadata within about 2°; the reflector's beam is wide enough for this. Where only one direction appears, Sentinel-1 had only that direction there in the last 60 days.</p>
+<h2>3. Firmware</h2>
+<table><tr><th>Step</th><th>Command or action</th></tr>
+<tr><td>Build</td><td><code>pio run -e twinpoint</code> (the plain box: <code>-e node</code>)</td></tr>
+<tr><td>Site</td><td>Copy the pass times from <code>site_name.h</code> into <code>include/config.h</code> (PASS_ASC_REF, PASS_DSC_REF)</td></tr>
+<tr><td>Flash</td><td><code>pio run -e twinpoint -t upload</code> over USB</td></tr>
+<tr><td>Key</td><td>Write the device key to the chip's storage (namespace "node", key "key") at install; never in the source</td></tr>
+<tr><td>Behaviour</td><td>Tilt every 10 min; one reading per minute from 5 min before to 5 min after each Sentinel-1 pass; immediate upload if the mean tilt jumps by more than 0.05°</td></tr></table>
+<h2>4. Bench tests</h2>
+<p>Log the box's readings to CSV, then <code>python3 bench.py log.csv 500</code> (500 = board span in mm). Gauges of 0.05–1.0 mm under one end give steps of 0.006–0.115°. Pass: each step within 5%, or within 3 standard errors where the step is at the noise level. Leave it still 48 h for the noise floor (Allan deviation).</p>
+<h2>5. Licence</h2><p>Open design under the MIT licence: hardware drawings, firmware and software may be used, changed and shared freely, with no warranty.</p>
+<p class="small">Prepared by Sankur Kundu, Strovia Group (in formation). Screening and monitoring only; never a safety rating.</p></body></html>
