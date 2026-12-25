@@ -17,8 +17,12 @@
 #define TINY_GSM_RX_BUFFER 1024
 #include <TinyGsmClient.h>
 #include <ArduinoJson.h>
+#ifdef TWINPOINT
+#include <esp_system.h>                    // esp_fill_random: hardware random number generator
+#include "fieldlog.h"                       // signed, hash-chained field log (Monocypher Ed25519 + SHA-512)
+#endif
 
-struct TiltRec { uint32_t t; float ax, ay, sx, sy, tempC, rh; uint16_t mv; uint8_t flags; };   // flags: 1 = satellite pass, 2 = disturbance
+struct TiltRec { uint32_t t; float ax, ay, sx, sy, tempC, rh; uint16_t mv; uint8_t flags; uint32_t seq; };   // flags: 1 = satellite pass, 2 = disturbance
 struct VibRec  { uint32_t t; float rms_mg, f1, f2, f3, a1, a2, a3; };
 #define MAX_TILT 144                       // 24 h of readings kept if uploads fail
 RTC_DATA_ATTR TiltRec tilt[MAX_TILT];
@@ -28,6 +32,27 @@ RTC_DATA_ATTR uint8_t nVib = 0;
 RTC_DATA_ATTR uint32_t wakes = 0;
 #ifdef TWINPOINT
 RTC_DATA_ATTR float lastMeans[6]; RTC_DATA_ATTR uint8_t nMeans = 0;
+RTC_DATA_ATTR uint32_t nextSeq = 0;                    // sequence number of the next reading (0 = not loaded yet)
+RTC_DATA_ATTR uint8_t chainHead[64];                   // chain value after the last acknowledged upload
+static void loadLog() {                                // after power loss: resume the sequence and chain from flash
+  if (nextSeq) return;
+  Preferences p; p.begin("fieldlog", true);
+  nextSeq = p.getUInt("seq_next", 1);
+  if (p.getBytes("head", chainHead, 64) != 64) memset(chainHead, 0, 64);
+  p.end();
+}
+static bool nodeKey(uint8_t sk[64]) {                  // the node's own Ed25519 key, made on the device on first boot
+  Preferences p; p.begin("fieldlog", false); bool ok = p.getBytes("sk", sk, 64) == 64;
+  if (!ok) {
+    uint8_t seed[32], pk[32]; esp_fill_random(seed, 32);
+    crypto_ed25519_key_pair(sk, pk, seed);             // wipes the seed
+    ok = p.putBytes("sk", sk, 64) == 64;
+    Serial.print("Twin-Point node public key (register this): ");
+    for (int i = 0; i < 32; i++) Serial.printf("%02x", pk[i]);
+    Serial.println();
+  }
+  p.end(); return ok;
+}
 static uint32_t nextPass(uint32_t now) {               // next Sentinel-1 pass (either direction) at or after now
   uint32_t best = 0xFFFFFFFF;
   for (uint32_t ref : {PASS_ASC_REF, PASS_DSC_REF}) {
@@ -73,6 +98,7 @@ static void readTilt(uint8_t flags = 0) {
   } else { r.ax = r.ay = NAN; }
   r.tempC = bme.readTemperature(); r.rh = bme.readHumidity(); r.flags = flags;
 #ifdef TWINPOINT
+  loadLog(); r.seq = nextSeq++;
   if (!isnan(r.ax) && knocked(SPAN_AXIS == 'X' ? r.ax : r.ay)) r.flags |= 2;
 #endif
   if (nTilt < MAX_TILT) tilt[nTilt++] = r;
@@ -116,6 +142,9 @@ static void readVibration() {
 
 static bool upload() {
   Preferences p; p.begin("node", true); String key = p.getString("key", ""); p.end();
+#ifdef TWINPOINT
+  uint8_t head[64];                                        // chain value after this batch (saved only if the upload succeeds)
+#endif
   if (key.length() == 0) return false;                     // not provisioned
   digitalWrite(PIN_MODEM_POWER, HIGH); delay(500);
   pinMode(PIN_MODEM_PWRKEY, OUTPUT); digitalWrite(PIN_MODEM_PWRKEY, HIGH); delay(600); digitalWrite(PIN_MODEM_PWRKEY, LOW);
@@ -132,7 +161,21 @@ static bool upload() {
     doc["kind"] = "twinpoint";
 #endif
     JsonArray ta = doc["tilt"].to<JsonArray>();
+#ifdef TWINPOINT
+    // sign this batch: chain every reading from the last acknowledged chain value, then sign the header
+    uint8_t sk[64], sig[64]; char hex[129];
+    static FieldRec fr[MAX_TILT];
+    for (int i = 0; i < nTilt; i++) fr[i] = FieldRec{tilt[i].seq, tilt[i].t, tilt[i].ax, tilt[i].ay, tilt[i].sx, tilt[i].sy, tilt[i].tempC, tilt[i].rh, tilt[i].mv, tilt[i].flags};
+    if (!nodeKey(sk)) { modem.poweroff(); digitalWrite(PIN_MODEM_POWER, LOW); return false; }
+    loadLog(); fl_sign_batch(sig, head, sk, DEVICE_ID, fr, nTilt, chainHead); crypto_wipe(sk, 64);
+    auto tohex = [&](const uint8_t *b, int n) { for (int i = 0; i < n; i++) sprintf(hex + 2 * i, "%02x", b[i]); hex[2 * n] = 0; return String(hex); };
+    doc["first"] = nTilt ? tilt[0].seq : 0; doc["last"] = nTilt ? tilt[nTilt - 1].seq : 0;
+    doc["chain_prev"] = tohex(chainHead, 64); doc["chain_head"] = tohex(head, 64); doc["sig"] = tohex(sig, 64);
+#endif
     for (int i = 0; i < nTilt; i++) { JsonArray r = ta.add<JsonArray>();
+#ifdef TWINPOINT
+      r.add(tilt[i].seq);
+#endif
       r.add(tilt[i].t); r.add(tilt[i].ax); r.add(tilt[i].ay); r.add(tilt[i].sx); r.add(tilt[i].sy); r.add(tilt[i].tempC); r.add(tilt[i].rh); r.add(tilt[i].mv); r.add(tilt[i].flags); }
     JsonArray va = doc["vib"].to<JsonArray>();
     for (int i = 0; i < nVib; i++) { JsonArray r = va.add<JsonArray>();
@@ -158,6 +201,12 @@ static bool upload() {
     modem.gprsDisconnect();
   }
   modem.poweroff(); digitalWrite(PIN_MODEM_POWER, LOW);
+#ifdef TWINPOINT
+  if (ok && nTilt) {                                        // the server has the batch: move the chain forward and save it
+    memcpy(chainHead, head, 64);
+    Preferences p; p.begin("fieldlog", false); p.putBytes("head", chainHead, 64); p.putUInt("seq_next", tilt[nTilt - 1].seq + 1); p.end();
+  }
+#endif
   if (ok) { nTilt = 0; nVib = 0; }                          // keep everything if the upload failed
   return ok;
 }
