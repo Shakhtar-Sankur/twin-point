@@ -36,6 +36,17 @@ Twin-Point's readings are only useful as evidence if nobody can quietly change t
 
 Status: the signing code is verified on a desktop. The full ESP32 firmware build and bench test with real hardware are next.
 
+## Prior art (honest note)
+
+A reflector that carries tilt or orientation monitoring is **not new**:
+- [CN225101373U](https://eureka.patsnap.com/patent/CN225101373U) combines a corner reflector with GNSS, fibre-optic strain and tilt sensors for slope monitoring.
+- A [US patent document](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/12607711) describes a SAR corner reflector with orientation (pitch, roll, yaw) monitoring points and a GNSS mount.
+- See also [CN104483672A](https://patents.google.com/patent/CN104483672A/zh), [CN121720441B](https://eureka.patsnap.com/patent/CN121720441B) and the [Hong Kong reflector study](https://onlinelibrary.wiley.com/doi/10.1155/2013/191685).
+
+Web searches (December 2026) did not find two things: per-pass correction, certification or rejection from readings taken at the exact
+Sentinel-1 pass time, and a signed, hash-chained field log bound to a reproducible, sealed radar result. These were web searches,
+not a review of full patent texts, so no novelty is claimed.
+
 ## Contents
 
 | path | what |
