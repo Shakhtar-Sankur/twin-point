@@ -1,4 +1,4 @@
-// Strovia bridge sensor box, firmware v0.1
+// Twin-Point bridge sensor box, firmware v0.1
 // Every 10 min: 30 s averaged tilt (SCL3300, inclination mode) + temperature/humidity (BME280).
 // Every hour: 57 s vibration burst (ADXL355 Z at 500 Hz), Welch spectrum on the device, top 3 peaks 0.5-50 Hz.
 // Every hour: upload the stored records over 4G (HTTPS, JSON), then cut modem power. Deep sleep in between.
